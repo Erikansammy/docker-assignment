@@ -1,0 +1,39 @@
+name: love-calculator
+
+services:
+  web:
+    build: .
+    image: erikansammy/love-calculator:1.0
+    ports:
+      - "5000:5000"
+    environment:
+      # The password is for this practice project only
+      DATABASE_URL: postgresql://love:lovepass@db:5432/lovedb
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: love
+      POSTGRES_PASSWORD: lovepass
+      POSTGRES_DB: lovedb
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U love -d lovedb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - app-network
+
+volumes:
+  db-data:
+
+networks:
+  app-network:
+    driver: bridge
